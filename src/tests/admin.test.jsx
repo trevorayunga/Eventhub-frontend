@@ -6,6 +6,7 @@ import { setupServer } from "msw/node";
 import Admin from "../pages/Admin";
 import CommentSection from "../components/CommentSection";
 import CategoryFilter from "../components/CategoryFilter";
+import { updateCategory } from "../api/categories";
 
 // firebase needs real keys, so we fake it
 vi.mock("../firebase", () => ({ auth: { currentUser: null } }));
@@ -81,5 +82,89 @@ describe("CategoryFilter", () => {
     render(<CategoryFilter selected="All" onSelect={onSelect} />);
     await userEvent.click(await screen.findByRole("button", { name: "Tech" }));
     expect(onSelect).toHaveBeenCalledWith("Tech");
+  });
+});
+
+const fail = (status, detail) => () => HttpResponse.json({ detail }, { status });
+const spam = {
+  id: 5,
+  user_id: 1,
+  event_id: 7,
+  body: "Spam",
+  created_at: "2026-12-16T09:00:00Z",
+};
+
+describe("Admin actions", () => {
+  it("changes a user's role", async () => {
+    server.use(
+      http.patch("*/admin/users/1/role", () =>
+        HttpResponse.json({ id: 1, name: "Amina", email: "amina@example.com", role: "organizer" })
+      )
+    );
+    render(<Admin />);
+    const select = await screen.findByLabelText("Role for amina@example.com");
+    await userEvent.selectOptions(select, "organizer");
+    await waitFor(() => expect(select.value).toBe("organizer"));
+  });
+
+  it("deletes a category", async () => {
+    server.use(http.delete("*/categories/1", () => new HttpResponse(null, { status: 204 })));
+    render(<Admin />);
+    await userEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(screen.queryByText("Tech")).toBeNull());
+  });
+
+  it("shows the back end's message when an action fails", async () => {
+    server.use(http.delete("*/categories/1", fail(400, "Category is in use")));
+    render(<Admin />);
+    await userEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    expect(await screen.findByText("Category is in use")).toBeTruthy();
+  });
+
+  it("shows an error when the page cannot load", async () => {
+    server.use(http.get("*/admin/users", fail(500)));
+    render(<Admin />);
+    expect(await screen.findByText("Could not load the admin page.")).toBeTruthy();
+  });
+
+  it("updates a category", async () => {
+    server.use(http.put("*/categories/1", () => HttpResponse.json({ id: 1, name: "Art" })));
+    expect(await updateCategory(1, "Art")).toEqual({ id: 1, name: "Art" });
+  });
+});
+
+describe("Errors", () => {
+  it("says when comments cannot load", async () => {
+    server.use(http.get("*/comments/", fail(500)));
+    render(<CommentSection eventId={7} />);
+    expect(await screen.findByText("Could not load comments.")).toBeTruthy();
+  });
+
+  it.each([
+    [401, "Log in to post a comment."],
+    [500, "Could not post your comment."],
+  ])("handles a %i when posting", async (status, message) => {
+    server.use(http.post("*/comments/", fail(status)));
+    render(<CommentSection eventId={7} />);
+    await userEvent.type(screen.getByLabelText("Comment"), "Hello");
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    expect(await screen.findByText(message)).toBeTruthy();
+  });
+
+  it("says when a comment cannot be deleted", async () => {
+    server.use(
+      http.get("*/auth/me", () => HttpResponse.json({ role: "admin" })),
+      http.get("*/comments/", () => HttpResponse.json([spam])),
+      http.delete("*/admin/comments/5", fail(500))
+    );
+    render(<CommentSection eventId={7} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    expect(await screen.findByText("Could not delete the comment.")).toBeTruthy();
+  });
+
+  it("says when categories cannot load", async () => {
+    server.use(http.get("*/categories/", fail(500)));
+    render(<CategoryFilter selected="All" onSelect={() => {}} />);
+    expect(await screen.findByText("Could not load categories.")).toBeTruthy();
   });
 });
