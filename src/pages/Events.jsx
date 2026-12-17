@@ -2,15 +2,20 @@
 // Everything the user chooses (page, search, category) is state; whenever one
 // changes, the effect below asks the backend for the matching page.
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { getCategories } from "../api/categories";
 import { getEvents } from "../api/events";
 import CategoryFilter from "../components/CategoryFilter";
 import EventCard from "../components/EventCard";
 import Pagination from "../components/Pagination";
+import useCurrentUser from "../hooks/useCurrentUser";
 
 const LIMIT = 9; // cards per page
 
 export default function Events() {
+  const { user } = useCurrentUser(); // who is logged in (null when nobody is)
+  // Only organizers and admins may create events, so only they see the link
+  const canCreate = user && (user.role === "organizer" || user.role === "admin");
   const [data, setData] = useState({ items: [], total: 0 }); // last page from the API
   const [page, setPage] = useState(1);
   const [searchText, setSearchText] = useState(""); // what is typed in the box
@@ -68,7 +73,14 @@ export default function Events() {
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-4 p-6">
-      <h1 className="text-3xl font-bold">Events</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold">Events</h1>
+        {canCreate && (
+          <Link to="/events/new" className="rounded bg-blue-600 px-4 py-2 text-white">
+            New event
+          </Link>
+        )}
+      </div>
 
       <form onSubmit={handleSearch} className="flex gap-2">
         <input

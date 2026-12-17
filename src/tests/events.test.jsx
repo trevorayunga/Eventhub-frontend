@@ -16,6 +16,7 @@ beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 // D's CategoryFilter and our page both load the categories.
 beforeEach(() =>
   server.use(
+    http.get("*/auth/me", () => HttpResponse.json({ id: 1, role: "organizer" })),
     http.get("*/categories/", () =>
       HttpResponse.json([
         { id: 1, name: "Music" },
@@ -74,5 +75,35 @@ describe("Events page", () => {
     await userEvent.type(screen.getByLabelText("Search events"), "zzzz");
     await userEvent.click(screen.getByRole("button", { name: "Search" }));
     expect(await screen.findByText("No events found.")).toBeInTheDocument();
+  });
+
+  it("shows a New event link to an organizer", async () => {
+    renderPage();
+    const link = await screen.findByRole("link", { name: "New event" });
+    expect(link).toHaveAttribute("href", "/events/new");
+  });
+
+  // Loads the page while /auth/me gives `answer`, then checks the link is NOT shown.
+  async function expectNoLinkWhen(answer) {
+    let asked = false;
+    server.use(
+      http.get("*/auth/me", () => {
+        asked = true;
+        return answer();
+      })
+    );
+    renderPage();
+    await screen.findAllByRole("article");
+    await waitFor(() => expect(asked).toBe(true));
+    await new Promise((resolve) => setTimeout(resolve, 50)); // let the answer reach the hook
+    expect(screen.queryByRole("link", { name: "New event" })).not.toBeInTheDocument();
+  }
+
+  it("hides the New event link from a normal user", async () => {
+    await expectNoLinkWhen(() => HttpResponse.json({ id: 3, role: "user" }));
+  });
+
+  it("hides the New event link from a visitor who is not logged in", async () => {
+    await expectNoLinkWhen(() => HttpResponse.json({ detail: "Invalid or expired token" }, { status: 401 }));
   });
 });
