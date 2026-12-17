@@ -2,7 +2,7 @@
 function Footer() {
   return (
     <footer className="border-t border-plum/10 p-6 text-center text-sm text-muted">
-      Event Hub &middot; Capstone project 2026
+      Event Hub &middot; 2026
     </footer>
   );
 }
