@@ -1,15 +1,19 @@
-// Asks the backend who is logged in (GET /auth/me returns {id, name, email, role, ...}).
-// user is null when nobody is logged in. Written as its own hook so it is easy to
-// swap for A's useAuth later: only this file would change.
-import { useEffect, useState } from "react";
+// Who is logged in?
+// In the real app this reads from AuthContext (so the Navbar updates right after login).
+// With no provider (pages rendered on their own in tests) it asks the backend, GET /auth/me.
+import { useContext, useEffect, useState } from "react";
 import client from "../api/client";
 import { auth } from "../firebase";
+import { AuthContext } from "../context/AuthContext";
 
 export default function useCurrentUser() {
+  const ctx = useContext(AuthContext);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const hasProvider = Boolean(ctx);
 
   useEffect(() => {
+    if (hasProvider) return undefined;
     let ignore = false;
     // Wait until Firebase has restored the saved login, then ask the backend.
     Promise.resolve(auth.authStateReady?.())
@@ -26,7 +30,8 @@ export default function useCurrentUser() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [hasProvider]);
 
+  if (ctx) return { user: ctx.user, loading: ctx.loading };
   return { user, loading };
 }
