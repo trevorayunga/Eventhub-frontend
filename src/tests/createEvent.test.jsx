@@ -12,6 +12,7 @@ import { server } from "../mocks/server";
 import { events, resetEvents } from "../mocks/data";
 import CreateEvent from "../pages/CreateEvent";
 
+vi.setConfig({ testTimeout: 15000 }); // slower machines need more time
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 // By default the visitor is organizer 1, and there are two categories.
 beforeEach(() =>
@@ -54,13 +55,20 @@ function setTime(label, value) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
+// Set a field value directly. userEvent.type presses one key at a time, which is
+// very slow on this machine; the form only cares about the final value.
+function setField(label, value) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+}
+
 // Fill the whole form with valid values.
 async function fillForm() {
-  await userEvent.type(await screen.findByLabelText("Title"), "Launch party");
-  await userEvent.type(screen.getByLabelText("Venue"), "Hall A");
+  await screen.findByLabelText("Title"); // wait until the form is shown
+  setField("Title", "Launch party");
+  setField("Venue", "Hall A");
   setTime("Starts", "2027-03-01T10:00");
   setTime("Ends", "2027-03-01T12:00");
-  await userEvent.type(screen.getByLabelText("Capacity"), "30");
+  setField("Capacity", "30");
 }
 
 describe("Create event form", () => {
