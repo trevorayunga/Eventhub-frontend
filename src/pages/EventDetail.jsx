@@ -16,36 +16,35 @@ export default function EventDetail() {
   const navigate = useNavigate();
   const { user } = useCurrentUser();
 
-  const [event, setEvent] = useState(null);
-  const [error, setError] = useState("");
+  // The last answer, saved with the id it belongs to
+  const [answer, setAnswer] = useState({ id: null, event: null, error: "" });
   const [actionError, setActionError] = useState("");
-  const [loading, setLoading] = useState(true);
 
   // Load the event when the page opens (and again if the id in the URL changes).
   useEffect(() => {
     // "ignore" stops us from updating the page if the user already left it
     let ignore = false;
-    setLoading(true);
-    setError("");
 
     getEvent(id)
       .then((data) => {
-        if (!ignore) setEvent(data);
+        if (!ignore) setAnswer({ id, event: data, error: "" });
       })
       .catch((err) => {
         if (ignore) return;
         // The backend answers 404 {"detail": "Event not found"} for unknown ids
-        setError(err.response?.status === 404 ? "Event not found." : "Could not load the event.");
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false);
+        const message = err.response?.status === 404 ? "Event not found." : "Could not load the event.";
+        setAnswer({ id, event: null, error: message });
       });
 
-    // cleanup runs when the page closes or the id changes
     return () => {
       ignore = true;
     };
   }, [id]);
+
+  // Loading = the saved answer is for a different id than the URL
+  const loading = answer.id !== id;
+  const event = answer.event;
+  const error = loading ? "" : answer.error;
 
   // Same rule as the backend: admins manage any event; an organizer only their own.
   const canManage =
