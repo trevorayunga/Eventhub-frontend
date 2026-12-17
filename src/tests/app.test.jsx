@@ -14,7 +14,8 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 function openApp(address, who) {
-  server.use(http.get("*/auth/me", () => who));
+  // who() builds a NEW response for every request (see the note below)
+  server.use(http.get("*/auth/me", () => who()));
   return render(
     <MemoryRouter initialEntries={[address]}>
       <App />
@@ -22,8 +23,10 @@ function openApp(address, who) {
   );
 }
 
-const nobody = HttpResponse.json({ detail: "no" }, { status: 401 });
-const admin = HttpResponse.json({ id: 1, role: "admin" });
+// These are functions, not ready-made responses. A response body can be read only
+// once, and the Navbar and the page can both ask /auth/me in the same test.
+const nobody = () => HttpResponse.json({ detail: "no" }, { status: 401 });
+const admin = () => HttpResponse.json({ id: 1, role: "admin" });
 
 describe("App", () => {
   it("shows the Navbar and a Log in link to a visitor", async () => {
