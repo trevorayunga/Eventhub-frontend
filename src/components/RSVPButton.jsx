@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
+import useCurrentUser from "../hooks/useCurrentUser";
 import { cancelRsvp, getRsvpStatus, joinEvent } from "../api/rsvps";
 
 function RSVPButton({ eventId }) {
-  const { user } = useAuth();
+  const { user } = useCurrentUser();
   const [info, setInfo] = useState(null); // { seats_left, my_status }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

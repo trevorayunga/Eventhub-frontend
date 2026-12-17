@@ -7,10 +7,10 @@ import RSVPButton from "../components/RSVPButton";
 import AttendeeList from "../components/AttendeeList";
 import MyEvents from "../pages/MyEvents";
 import { resetRsvpMocks, rsvpHandlers } from "../mocks/rsvpHandlers";
-import { useAuth } from "../hooks/useAuth";
+import useCurrentUser from "../hooks/useCurrentUser";
 
 // we fake the login, so we dont need the Auth person code
-vi.mock("../hooks/useAuth", () => ({ useAuth: vi.fn() }));
+vi.mock("../hooks/useCurrentUser", () => ({ default: vi.fn() }));
 // firebase need real keys, so we fake it too (no keys in the test)
 vi.mock("../firebase", () => ({ auth: { currentUser: null } }));
 
@@ -24,7 +24,7 @@ afterEach(() => {
 });
 // every test start with a logged in user
 beforeEach(() => {
-  vi.mocked(useAuth).mockReturnValue({ user: { id: 99, name: "Me" } });
+  vi.mocked(useCurrentUser).mockReturnValue({ user: { id: 99, name: "Me" } });
 });
 afterAll(() => server.close());
 
@@ -61,7 +61,7 @@ describe("RSVPButton", () => {
   });
 
   it("asks to log in when nobody is logged in", () => {
-    vi.mocked(useAuth).mockReturnValue({ user: null });
+    vi.mocked(useCurrentUser).mockReturnValue({ user: null });
     show(<RSVPButton eventId={7} />);
     expect(screen.getByText("Log in to RSVP")).toBeTruthy();
   });
