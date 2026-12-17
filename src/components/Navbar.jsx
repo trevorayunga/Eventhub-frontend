@@ -29,7 +29,7 @@ function Navbar() {
   } else {
     accountLinks = (
       <>
-        <Link to="/my-events" className="hover:underline">
+        <Link to="/my-events" className="text-lavender-alt hover:text-white">
           My Events
         </Link>
         {/* added: Profile link */}
@@ -37,11 +37,14 @@ function Navbar() {
           Profile
         </Link>
         {user.role === "admin" && (
-          <Link to="/admin" className="hover:underline">
+          <Link to="/admin" className="text-lavender-alt hover:text-white">
             Admin
           </Link>
         )}
-        <button onClick={handleLogout} className="rounded border px-3 py-1">
+        <button
+          onClick={handleLogout}
+          className="rounded-full border border-lavender-alt/50 px-4 py-1.5 text-white hover:bg-plum-soft"
+        >
           Log out
         </button>
       </>
@@ -49,12 +52,14 @@ function Navbar() {
   }
 
   return (
-    <nav className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
-      <Link to="/" className="text-xl font-bold">
+    <nav className="flex flex-wrap items-center justify-between gap-3 border-b-4 border-coral bg-plum px-6 py-4 text-white">
+      <Link to="/" className="flex items-center gap-2 text-xl font-bold">
+        {/* a small coral circle, like the seats on the slides */}
+        <span className="inline-block h-4 w-4 rounded-full bg-coral"></span>
         Event Hub
       </Link>
-      <div className="flex flex-wrap items-center gap-4">
-        <Link to="/events" className="hover:underline">
+      <div className="flex flex-wrap items-center gap-5">
+        <Link to="/events" className="text-lavender-alt hover:text-white">
           Events
         </Link>
         {accountLinks}
