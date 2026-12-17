@@ -1,17 +1,22 @@
 // Page for ONE event (route: /events/:id).
-// This is the skeleton: it loads the event and shows its details, and it has
-// two clearly marked spots so teammates can plug in their parts (issue #4).
+// Loads the event, shows its details, and shows Edit / Delete buttons to the
+// people who are allowed to use them (the owner organizer, or an admin).
+// Two marked spots let teammates plug in their parts (issue #4).
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { getEvent } from "../api/events";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { deleteEvent, getEvent } from "../api/events";
 import CommentSection from "../components/CommentSection";
+import useCurrentUser from "../hooks/useCurrentUser";
 
 export default function EventDetail() {
   // useParams reads the ":id" part of the URL, e.g. /events/5 gives id = "5"
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useCurrentUser();
 
   const [event, setEvent] = useState(null);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [loading, setLoading] = useState(true);
 
   // Load the event when the page opens (and again if the id in the URL changes).
@@ -39,6 +44,24 @@ export default function EventDetail() {
       ignore = true;
     };
   }, [id]);
+
+  // Same rule as the backend: admins manage any event; an organizer only their own.
+  const canManage =
+    user &&
+    event &&
+    (user.role === "admin" || (user.role === "organizer" && user.id === event.organizer_id));
+
+  async function handleDelete() {
+    // window.confirm is the simplest "are you sure?" box
+    if (!window.confirm("Delete this event? This cannot be undone.")) return;
+    setActionError("");
+    try {
+      await deleteEvent(event.id);
+      navigate("/events"); // the event is gone, go back to the list
+    } catch {
+      setActionError("Could not delete the event.");
+    }
+  }
 
   if (loading) return <p className="p-6">Loading event...</p>;
 
@@ -68,6 +91,22 @@ export default function EventDetail() {
           </span>
         )}
       </header>
+
+      {canManage && (
+        <div className="flex gap-3">
+          <Link to={`/events/${event.id}/edit`} className="rounded border px-4 py-2">
+            Edit
+          </Link>
+          <button
+            type="button"
+            onClick={handleDelete}
+            className="rounded bg-red-600 px-4 py-2 text-white"
+          >
+            Delete
+          </button>
+        </div>
+      )}
+      {actionError && <p className="text-red-600">{actionError}</p>}
 
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div>
