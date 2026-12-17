@@ -16,15 +16,25 @@ function Navbar() {
   let accountLinks;
   if (user === null) {
     accountLinks = (
-      <Link to="/login" className="rounded bg-blue-600 px-3 py-1 text-white">
-        Log in
-      </Link>
+      <>
+        {/* added: Register link */}
+        <Link to="/register" className="hover:underline">
+          Register
+        </Link>
+        <Link to="/login" className="rounded bg-blue-600 px-3 py-1 text-white">
+          Log in
+        </Link>
+      </>
     );
   } else {
     accountLinks = (
       <>
         <Link to="/my-events" className="hover:underline">
           My Events
+        </Link>
+        {/* added: Profile link */}
+        <Link to="/profile" className="hover:underline">
+          Profile
         </Link>
         {user.role === "admin" && (
           <Link to="/admin" className="hover:underline">
