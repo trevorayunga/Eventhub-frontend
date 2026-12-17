@@ -5,7 +5,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { deleteEvent, getEvent } from "../api/events";
+import AttendeeList from "../components/AttendeeList";
 import CommentSection from "../components/CommentSection";
+import RSVPButton from "../components/RSVPButton";
 import useCurrentUser from "../hooks/useCurrentUser";
 
 export default function EventDetail() {
@@ -130,8 +132,11 @@ export default function EventDetail() {
       {/* description is optional in the backend, so it can be null */}
       <p>{event.description || "No description yet."}</p>
 
-      {/* ===== SPOT 1 (owner: C): RSVP button. Replace this empty section ===== */}
-      <section data-testid="rsvp-spot" aria-label="RSVP"></section>
+      {/* ===== SPOT 1 (RSVP): button for everyone, attendee list for owner or admin ===== */}
+      <section data-testid="rsvp-spot" aria-label="RSVP" className="flex flex-col gap-4">
+        <RSVPButton eventId={event.id} />
+        {canManage && <AttendeeList eventId={event.id} />}
+      </section>
 
       {/* ===== SPOT 2 (owner: D): comments, already plugged in ===== */}
       <CommentSection eventId={event.id} />

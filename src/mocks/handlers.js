@@ -2,6 +2,7 @@
 // "*/events" matches any base URL, so it works with or without VITE_API_URL.
 import { http, HttpResponse } from "msw/http";
 import { events, CURRENT_USER_ID, makePage } from "./data";
+import { rsvpHandlers } from "./rsvpHandlers";
 
 // Same error format as the backend: {"detail": "message"}
 // Confirmed against app/services/event_service.py: detail is "Event not found".
@@ -17,6 +18,9 @@ function readPaging(url) {
 }
 
 export const handlers = [
+  // RSVP endpoints (join, cancel, status, attendees, my rsvps)
+  ...rsvpHandlers,
+
   // GET /events: published only, paginated, with ?search= and ?category_id=
   http.get("*/events", ({ request }) => {
     const url = new URL(request.url);
