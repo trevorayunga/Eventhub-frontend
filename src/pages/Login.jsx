@@ -41,7 +41,7 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center bg-gray-50 px-4 py-10">
+    <div className="flex min-h-[80vh] items-center justify-center bg-gray-50 px-4 py-10 text-gray-900">
       <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-xl md:grid-cols-2">
         {/* Brand panel (hidden on small screens) */}
         <div className="hidden flex-col justify-between bg-gradient-to-br from-indigo-700 to-indigo-900 p-10 text-white md:flex">
@@ -49,7 +49,7 @@ export default function Login() {
             <span className="inline-block rounded-full bg-amber-400 px-3 py-1 text-xs font-bold uppercase tracking-wide text-indigo-950">
               Event Hub
             </span>
-            <h2 className="mt-6 text-3xl font-bold leading-tight">
+            <h2 className="mt-6 text-3xl font-bold leading-tight text-white">
               Find events. Join in. Never miss out.
             </h2>
             <p className="mt-3 text-indigo-100">
@@ -70,9 +70,9 @@ export default function Login() {
         </div>
 
         {/* Form panel */}
-        <div className="p-8 sm:p-10">
-          <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
-          <p className="mt-1 text-sm text-gray-600">Log in to your account to continue.</p>
+        <div className="bg-white p-8 sm:p-10">
+          <h1 className="text-3xl font-extrabold tracking-tight text-gray-950">Welcome back</h1>
+          <p className="mt-1 text-sm text-gray-700">Log in to your account to continue.</p>
 
           {error && (
             <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -90,7 +90,7 @@ export default function Login() {
             Continue with Google
           </button>
 
-          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wide text-gray-400">
+          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wide text-gray-500">
             <span className="h-px flex-1 bg-gray-200" />
             or use your email
             <span className="h-px flex-1 bg-gray-200" />
@@ -148,7 +148,7 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-gray-600">
+          <p className="mt-6 text-center text-sm text-gray-700">
             No account yet?{' '}
             <Link to="/register" className="font-semibold text-amber-600 hover:text-amber-700">
               Register
