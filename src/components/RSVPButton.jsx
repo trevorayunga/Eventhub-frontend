@@ -93,7 +93,7 @@ function RSVPButton({ eventId }) {
       <button
         onClick={handleClick}
         disabled={busy}
-        className="rounded bg-teal-700 px-4 py-2 text-white disabled:opacity-50"
+      className="rounded-full bg-plum px-6 py-2.5 font-semibold text-white hover:bg-plum-soft disabled:opacity-50"
       >
         {buttonText}
       </button>

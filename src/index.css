@@ -1,15 +1,69 @@
 @import "tailwindcss";
 
+/* Colours from the presentation slides: plum, lavender, coral. */
 @theme {
-  --color-primary: #4338ca;
-  --color-primary-dark: #3730a3;
-  --color-accent: #d97706;
+  --color-plum: #231442;
+  --color-plum-soft: #33205c;
+  --color-lavender: #f6f3fb;
+  --color-lavender-alt: #eae2f6;
+  --color-coral: #ff8f7a;
+  --color-coral-ink: #b8351f;
+  --color-muted: #5a4a78;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* The other pages already use these Tailwind names.
+     Pointing them at the slide colours re-colours every page without editing it. */
+  --color-blue-600: #231442;
+  --color-blue-700: #33205c;
+  --color-indigo-100: #cfc3e8;
+  --color-indigo-200: #ffc9be;
+  --color-indigo-300: #ff8f7a;
+  --color-indigo-600: #ff8f7a;
+  --color-indigo-700: #33205c;
+  --color-indigo-800: #231442;
+  --color-indigo-900: #231442;
+  --color-indigo-950: #231442;
+  --color-teal-700: #33205c;
+  --color-amber-400: #ff8f7a;
+  --color-amber-600: #b8351f;
+  --color-amber-700: #9a2c18;
+  --color-orange-600: #b8351f;
+  --color-yellow-100: #ffe3dd;
+  --color-yellow-800: #9a2c18;
+
+  --color-gray-50: #f6f3fb;
+  --color-gray-100: #f0eaf8;
+  --color-gray-200: #eae2f6;
+  --color-gray-300: #d6c9ec;
+  --color-gray-500: #6a5a88;
+  --color-gray-600: #5a4a78;
+  --color-gray-700: #4a3b66;
+  --color-gray-800: #33205c;
+  --color-gray-900: #231442;
+  --color-gray-950: #231442;
 }
 
 body {
   margin: 0;
-  background-color: #f9fafb;
-  color: #111827;
-  font-family: system-ui, sans-serif;
-  
+  background-color: #f6f3fb;
+  color: #231442;
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+/* keyboard focus is easy to see on every page */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #ff8f7a;
+  outline-offset: 2px;
 }
