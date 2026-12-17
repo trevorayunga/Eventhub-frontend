@@ -16,8 +16,8 @@ function AppRoutes() {
       <Route path="/" element={<Home />} />
       <Route path="/events" element={<Events />} />
       <Route path="/events/new" element={<CreateEvent />} />
-      <Route path="/events/:id" element={<EventDetail />} />
       <Route path="/events/:id/edit" element={<CreateEvent />} />
+      <Route path="/events/:id" element={<EventDetail />} />
       <Route path="/my-events" element={<MyEvents />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="*" element={<NotFound />} />
