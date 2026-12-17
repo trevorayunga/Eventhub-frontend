@@ -16,14 +16,13 @@ export default function Events() {
   const { user } = useCurrentUser(); // who is logged in (null when nobody is)
   // Only organizers and admins may create events, so only they see the link
   const canCreate = user && (user.role === "organizer" || user.role === "admin");
-  const [data, setData] = useState({ items: [], total: 0 }); // last page from the API
   const [page, setPage] = useState(1);
   const [searchText, setSearchText] = useState(""); // what is typed in the box
   const [search, setSearch] = useState(""); // what we actually search for
   const [categories, setCategories] = useState([]);
   const [categoryName, setCategoryName] = useState("All");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  // The last answer, saved with the request ("key") it belongs to
+  const [answer, setAnswer] = useState({ key: "", data: { items: [], total: 0 }, error: "" });
 
   // CategoryFilter gives us the category NAME, but the API wants the category ID,
   // so we load the categories too and look the id up by name.
@@ -36,29 +35,35 @@ export default function Events() {
   const categoryId =
     categoryName === "All" ? undefined : categories.find((c) => c.name === categoryName)?.id;
 
+  // A category is chosen but its id is not known yet
+  const waitingForCategory = categoryName !== "All" && categoryId === undefined;
+  // Describes the request the screen needs right now
+  const requestKey = JSON.stringify([page, search, categoryId ?? null]);
+
   useEffect(() => {
-    // A category is chosen but its id is not known yet: wait for the categories
-    if (categoryName !== "All" && categoryId === undefined) return;
+    if (waitingForCategory) return;
 
     let ignore = false; // stops old answers from replacing newer ones
-    setLoading(true);
-    setError("");
 
     getEvents({ page, limit: LIMIT, search: search || undefined, categoryId })
       .then((result) => {
-        if (!ignore) setData(result);
+        if (!ignore) setAnswer({ key: requestKey, data: result, error: "" });
       })
       .catch(() => {
-        if (!ignore) setError("Could not load events.");
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false);
+        if (!ignore) {
+          setAnswer((old) => ({ key: requestKey, data: old.data, error: "Could not load events." }));
+        }
       });
 
     return () => {
       ignore = true;
     };
-  }, [page, search, categoryName, categoryId]);
+  }, [page, search, categoryId, waitingForCategory, requestKey]);
+
+  // Loading = the saved answer is for a different request
+  const loading = waitingForCategory || answer.key !== requestKey;
+  const data = answer.data;
+  const error = loading ? "" : answer.error;
 
   function handleSearch(event) {
     event.preventDefault(); // do not reload the page
